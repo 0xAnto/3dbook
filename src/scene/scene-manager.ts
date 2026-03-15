@@ -1,6 +1,6 @@
-import { Renderer, Camera, Transform, Orbit } from 'ogl';
+import { Renderer, Camera, Transform, Orbit, Plane, Program, Mesh, Vec3 } from 'ogl';
 import type { OGLRenderingContext } from 'ogl';
-import { vertexShader, fragmentShader } from './shaders.js';
+import { vertexShader, fragmentShader, groundVertexShader, groundFragmentShader } from './shaders.js';
 import { hexToRgb } from '../utils/color.js';
 
 // Re-export shaders so they are available to consumers of this module
@@ -53,6 +53,26 @@ export class SceneManager {
       this.camera.perspective({ aspect: rect.width / rect.height });
     });
     this.resizeObserver.observe(container);
+
+    this.addGroundPlane();
+  }
+
+  private addGroundPlane(): void {
+    const geometry = new Plane(this.gl, { width: 40, height: 60 });
+    const program = new Program(this.gl, {
+      vertex: groundVertexShader,
+      fragment: groundFragmentShader,
+      uniforms: {
+        uColor: { value: new Vec3(0.1, 0.1, 0.15) },
+        uOpacity: { value: 0.8 },
+      },
+      transparent: true,
+      depthWrite: false,
+    });
+    const ground = new Mesh(this.gl, { geometry, program });
+    ground.rotation.x = -Math.PI / 2; // rotate flat (Plane is vertical by default)
+    ground.position.y = -0.01; // just below Y=0 to prevent z-fighting
+    ground.setParent(this.scene);
   }
 
   start(onFrame?: () => void): void {
