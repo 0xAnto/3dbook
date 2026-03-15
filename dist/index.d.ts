@@ -25,6 +25,7 @@ interface Book3DController {
     pause(): void;
     resume(): void;
     destroy(): void;
+    resetView(): void;
 }
 
 declare function create3DBook(container: HTMLElement, options?: Book3DOptions): Book3DController;
