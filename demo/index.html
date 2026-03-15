@@ -68,6 +68,22 @@
       text-transform: uppercase;
     }
 
+    /* ── Custom coin input ── */
+    #custom-coin {
+      background: rgba(255,255,255,0.05);
+      color: #eee;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      width: 72px;
+      text-transform: uppercase;
+    }
+    #custom-coin::placeholder { color: rgba(255,255,255,0.25); text-transform: none; }
+    #custom-coin:focus { border-color: rgba(255,255,255,0.3); }
+
     /* ── Select ── */
     #controls select {
       background: rgba(255,255,255,0.05);
@@ -162,6 +178,7 @@
         <option value="SOL">SOL</option>
         <option value="AVAX">AVAX</option>
       </select>
+      <input type="text" id="custom-coin" placeholder="custom…" maxlength="12" spellcheck="false" autocomplete="off" />
     </label>
 
     <div class="sep"></div>
