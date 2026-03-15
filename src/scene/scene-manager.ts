@@ -99,12 +99,11 @@ export class SceneManager {
   }
 
   resetCamera(): void {
+    this.orbit.target.set(0, 0, -5);
     this.camera.position.set(0, 8, 12);
-    this.camera.lookAt([0, 0, -5]);
-    // Reset orbit target so pan offset is cleared
-    if ('target' in this.orbit) {
-      (this.orbit as unknown as { target: { set: (x: number, y: number, z: number) => void } }).target.set(0, 0, -5);
-    }
+    // forcePosition() recomputes Orbit's internal spherical state from the
+    // current camera position, so orbit.update() won't override the reset.
+    (this.orbit as unknown as { forcePosition: () => void }).forcePosition();
   }
 
   destroy(): void {

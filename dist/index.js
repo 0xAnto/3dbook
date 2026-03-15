@@ -150,11 +150,9 @@ var SceneManager = class {
     }
   }
   resetCamera() {
+    this.orbit.target.set(0, 0, -5);
     this.camera.position.set(0, 8, 12);
-    this.camera.lookAt([0, 0, -5]);
-    if ("target" in this.orbit) {
-      this.orbit.target.set(0, 0, -5);
-    }
+    this.orbit.forcePosition();
   }
   destroy() {
     this.stop();

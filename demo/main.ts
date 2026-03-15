@@ -9,6 +9,8 @@ const heightScaleInput = document.getElementById('height-scale') as HTMLInputEle
 const heightValSpan = document.getElementById('height-val') as HTMLElement;
 const toggleBtn = document.getElementById('toggle-btn') as HTMLButtonElement;
 const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
+const hideBtn = document.getElementById('hide-btn') as HTMLButtonElement;
+const controls = document.getElementById('controls') as HTMLElement;
 
 let book: Book3DController | null = null;
 let paused = false;
@@ -84,15 +86,23 @@ heightScaleInput.addEventListener('input', () => {
   createBook();
 });
 
+// Hide/show navbar
+hideBtn.addEventListener('click', () => {
+  const hidden = controls.classList.toggle('hidden');
+  hideBtn.textContent = hidden ? 'show' : 'controls';
+});
+
 // Pause/resume toggle
 toggleBtn.addEventListener('click', () => {
   paused = !paused;
   if (paused) {
     book?.pause();
     toggleBtn.textContent = 'Resume';
+    toggleBtn.classList.add('active');
   } else {
     book?.resume();
     toggleBtn.textContent = 'Pause';
+    toggleBtn.classList.remove('active');
   }
 });
 
