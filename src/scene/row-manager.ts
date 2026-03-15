@@ -41,6 +41,9 @@ export class RowManager {
    * Excess rows are recycled.
    */
   addRow(snapshot: OrderSnapshot): void {
+    // Skip empty snapshots
+    if (!snapshot.bids.length && !snapshot.asks.length) return;
+
     // Shift existing rows' target Z further back
     for (const row of this.rows) {
       row.targetZ -= ROW_SPACING;
@@ -48,10 +51,12 @@ export class RowManager {
 
     // Build new row at Z=0
     const pooledMeshes: Mesh[] = [];
-    // Try to get meshes from pool for reuse
-    for (let i = 0; i < (snapshot.bids.length + snapshot.asks.length) * 2; i++) {
+    // Acquire up to maxLevels*2 meshes from pool for reuse
+    const needed = this.maxLevels * 2;
+    for (let i = 0; i < needed; i++) {
       const m = this.pool.acquire();
       if (m) pooledMeshes.push(m);
+      else break;
     }
 
     const { group, meshes } = this.builder.buildRow(
