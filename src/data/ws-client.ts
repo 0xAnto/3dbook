@@ -23,10 +23,14 @@ export class WsClient {
   }
 
   connect(): void {
-    if (this.destroyed) return;
+    if (this.destroyed || this.ws !== null) return;
     this.ws = new WebSocket(this.options.url);
 
     this.ws.onopen = () => {
+      if (this.reconnectTimer !== null) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
       this.reconnectDelay = BASE_DELAY; // reset on successful connect
       this.subscribe();
     };
@@ -49,6 +53,7 @@ export class WsClient {
     };
 
     this.ws.onclose = () => {
+      this.ws = null;  // clear reference so connect() can create a new one
       if (this.destroyed) return;
       this.scheduleReconnect();
     };
