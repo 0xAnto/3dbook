@@ -44,7 +44,12 @@ export class SceneManager {
     this.scene = new Transform();
 
     // Orbit controls - element is the canvas
-    this.orbit = new Orbit(this.camera, { element: this.renderer.gl.canvas as HTMLElement });
+    this.orbit = new Orbit(this.camera, {
+      element: this.renderer.gl.canvas as HTMLElement,
+      enablePan: false,
+      minPolarAngle: 0.15,               // near overhead
+      maxPolarAngle: Math.PI / 2 - 0.05, // just above horizontal, can't go below ground
+    });
 
     // Responsive resize
     this.resizeObserver = new ResizeObserver(() => {
