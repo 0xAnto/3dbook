@@ -13,6 +13,7 @@ const CENTER_GAP = 0.2;     // gap between bids and asks at center
 export interface RowMeshes {
   group: Transform;          // parent transform for the whole row
   meshes: Mesh[];            // all individual block meshes
+  targetHeights: number[];   // final scale.y for each mesh
 }
 
 export interface BlockBuilderOptions {
@@ -82,13 +83,23 @@ export class BlockBuilder {
     group.position.z = zPosition;
 
     const meshes: Mesh[] = [];
+    const targetHeights: number[] = [];
 
     const step = BLOCK_WIDTH + BLOCK_GAP;
+
+    // Compute max order value across all visible levels for normalization
+    const MAX_DISPLAY_HEIGHT = 4; // world units
+    const allLevels = [
+      ...bids.slice(0, maxLevels),
+      ...asks.slice(0, maxLevels),
+    ];
+    const maxValue = Math.max(...allLevels.map(l => l.size * l.price), 1e-6);
 
     // Build bid blocks (negative X side)
     const bidLevels = bids.slice(0, maxLevels);
     bidLevels.forEach((level, i) => {
-      const height = Math.max(level.size * heightScale, 0.05);
+      const value = level.size * level.price;
+      const height = Math.max((value / maxValue) * MAX_DISPLAY_HEIGHT * heightScale, 0.05);
       const mesh = pooledMeshes?.pop() ?? new Mesh(this.gl, {
         geometry: this.sharedGeometry,
         program: this.bidProgram,
@@ -102,12 +113,14 @@ export class BlockBuilder {
       mesh.program = this.bidProgram;
       mesh.setParent(group);
       meshes.push(mesh);
+      targetHeights.push(height);
     });
 
     // Build ask blocks (positive X side)
     const askLevels = asks.slice(0, maxLevels);
     askLevels.forEach((level, i) => {
-      const height = Math.max(level.size * heightScale, 0.05);
+      const value = level.size * level.price;
+      const height = Math.max((value / maxValue) * MAX_DISPLAY_HEIGHT * heightScale, 0.05);
       const mesh = pooledMeshes?.pop() ?? new Mesh(this.gl, {
         geometry: this.sharedGeometry,
         program: this.askProgram,
@@ -120,8 +133,9 @@ export class BlockBuilder {
       mesh.program = this.askProgram;
       mesh.setParent(group);
       meshes.push(mesh);
+      targetHeights.push(height);
     });
 
-    return { group, meshes };
+    return { group, meshes, targetHeights };
   }
 }

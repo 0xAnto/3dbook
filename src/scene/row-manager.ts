@@ -15,6 +15,8 @@ interface RowEntry {
   group: Transform;
   meshes: Mesh[];
   targetZ: number;
+  targetHeights: number[];  // final scale.y for each mesh
+  birthTime: number;        // timestamp when row was created
 }
 
 export class RowManager {
@@ -59,7 +61,7 @@ export class RowManager {
       else break;
     }
 
-    const { group, meshes } = this.builder.buildRow(
+    const { group, meshes, targetHeights } = this.builder.buildRow(
       snapshot.bids,
       snapshot.asks,
       this.heightScale,
@@ -69,7 +71,13 @@ export class RowManager {
     );
     group.setParent(this.scene);
 
-    this.rows.unshift({ snapshot, group, meshes, targetZ: 0 });
+    // Start meshes at zero height (they will animate up)
+    for (let i = 0; i < meshes.length; i++) {
+      meshes[i].scale.y = 0.001;
+      meshes[i].position.y = 0;
+    }
+
+    this.rows.unshift({ snapshot, group, meshes, targetZ: 0, targetHeights, birthTime: Date.now() });
 
     // Remove excess rows
     while (this.rows.length > this.maxRows) {
@@ -82,8 +90,24 @@ export class RowManager {
    * @param alpha - lerp factor (0.1 = smooth, 1.0 = instant)
    */
   update(alpha: number = 0.1): void {
+    const GROW_DURATION = 350;
+    const now = Date.now();
+
     for (const row of this.rows) {
+      // Z lerp
       row.group.position.z += (row.targetZ - row.group.position.z) * alpha;
+
+      // grow animation
+      const age = now - row.birthTime;
+      if (age < GROW_DURATION) {
+        const t = Math.min(age / GROW_DURATION, 1);
+        const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+        for (let i = 0; i < row.meshes.length; i++) {
+          const targetH = row.targetHeights[i];
+          row.meshes[i].scale.y = Math.max(targetH * eased, 0.001);
+          row.meshes[i].position.y = (targetH * eased) / 2;
+        }
+      }
     }
   }
 
