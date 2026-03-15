@@ -76,6 +76,7 @@ export class SceneManager {
   }
 
   start(onFrame?: () => void): void {
+    this.stop(); // prevent double rAF loop if start() called while already running
     const loop = () => {
       this.rafId = requestAnimationFrame(loop);
       this.orbit.update();
