@@ -63,3 +63,41 @@ export const groundFragmentShader = /* glsl */`
     gl_FragColor = vec4(uColor, uOpacity);
   }
 `;
+
+export const highwayVertexShader = /* glsl */`
+  attribute vec3 position;
+  attribute vec2 uv;
+
+  uniform mat4 modelViewMatrix;
+  uniform mat4 projectionMatrix;
+
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const highwayFragmentShader = /* glsl */`
+  precision highp float;
+
+  uniform float uTime;
+  uniform vec3  uColor;
+
+  varying vec2 vUv;
+
+  void main() {
+    // Dashes scrolling toward camera (vUv.y = 0 at near end, 1 at far end)
+    float segments = 20.0;
+    float t = fract(vUv.y * segments - uTime * 2.0);
+    float dash = step(0.45, t);  // ~55% gap, 45% dash
+
+    // Centre glow: brightest at x=0.5, fades to edges
+    float glow = 1.0 - abs(vUv.x * 2.0 - 1.0);
+    glow = pow(glow, 2.0);
+
+    float alpha = dash * glow * 0.85;
+    gl_FragColor = vec4(uColor * (0.4 + 0.6 * dash), alpha);
+  }
+`;
