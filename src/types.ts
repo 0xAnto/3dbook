@@ -28,4 +28,5 @@ export interface Book3DController {
   pause(): void;
   resume(): void;
   destroy(): void;
+  resetView(): void;
 }

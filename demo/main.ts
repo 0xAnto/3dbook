@@ -8,9 +8,17 @@ const askColorInput = document.getElementById('ask-color') as HTMLInputElement;
 const heightScaleInput = document.getElementById('height-scale') as HTMLInputElement;
 const heightValSpan = document.getElementById('height-val') as HTMLElement;
 const toggleBtn = document.getElementById('toggle-btn') as HTMLButtonElement;
+const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
 
 let book: Book3DController | null = null;
 let paused = false;
+
+const LS = {
+  coin:     '3dbook.coin',
+  bidColor: '3dbook.bidColor',
+  askColor: '3dbook.askColor',
+  scale:    (coin: string) => `3dbook.scale.${coin}`,
+};
 
 function createBook(): void {
   book?.destroy();
@@ -24,18 +32,54 @@ function createBook(): void {
   });
 }
 
+// Load global prefs
+const savedBidColor = localStorage.getItem(LS.bidColor);
+if (savedBidColor) bidColorInput.value = savedBidColor;
+
+const savedAskColor = localStorage.getItem(LS.askColor);
+if (savedAskColor) askColorInput.value = savedAskColor;
+
+// Load last coin
+const savedCoin = localStorage.getItem(LS.coin);
+if (savedCoin) coinSelect.value = savedCoin;
+
+// Load scale for the (possibly restored) coin
+const savedScale = localStorage.getItem(LS.scale(coinSelect.value));
+if (savedScale) {
+  heightScaleInput.value = savedScale;
+  heightValSpan.textContent = parseFloat(savedScale).toFixed(1);
+}
+
 // Initial creation
 createBook();
 
 // Coin change requires full recreation (new WS subscription)
-coinSelect.addEventListener('change', createBook);
-bidColorInput.addEventListener('change', createBook);
-askColorInput.addEventListener('change', createBook);
+coinSelect.addEventListener('change', () => {
+  localStorage.setItem(LS.coin, coinSelect.value);
+  // Restore scale for the newly selected coin
+  const coinScale = localStorage.getItem(LS.scale(coinSelect.value));
+  if (coinScale) {
+    heightScaleInput.value = coinScale;
+    heightValSpan.textContent = parseFloat(coinScale).toFixed(1);
+  }
+  createBook();
+});
+
+bidColorInput.addEventListener('change', () => {
+  localStorage.setItem(LS.bidColor, bidColorInput.value);
+  createBook();
+});
+
+askColorInput.addEventListener('change', () => {
+  localStorage.setItem(LS.askColor, askColorInput.value);
+  createBook();
+});
 
 // Height scale change
 heightScaleInput.addEventListener('input', () => {
   const val = parseFloat(heightScaleInput.value);
   heightValSpan.textContent = val.toFixed(1);
+  localStorage.setItem(LS.scale(coinSelect.value), heightScaleInput.value);
   // Note: height scale change requires recreation since it affects BlockBuilder
   createBook();
 });
@@ -50,4 +94,9 @@ toggleBtn.addEventListener('click', () => {
     book?.resume();
     toggleBtn.textContent = 'Pause';
   }
+});
+
+// Reset View button
+resetBtn.addEventListener('click', () => {
+  book?.resetView();
 });

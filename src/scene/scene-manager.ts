@@ -98,6 +98,15 @@ export class SceneManager {
     }
   }
 
+  resetCamera(): void {
+    this.camera.position.set(0, 8, 12);
+    this.camera.lookAt([0, 0, -5]);
+    // Reset orbit target so pan offset is cleared
+    if ('target' in this.orbit) {
+      (this.orbit as unknown as { target: { set: (x: number, y: number, z: number) => void } }).target.set(0, 0, -5);
+    }
+  }
+
   destroy(): void {
     this.stop();
     this.resizeObserver.disconnect();

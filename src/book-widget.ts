@@ -78,6 +78,10 @@ export class BookWidget implements Book3DController {
     this.ws.connect(); // reconnect if needed (guard in WsClient handles if already connected)
   }
 
+  resetView(): void {
+    this.scene.resetCamera();
+  }
+
   destroy(): void {
     this.ws.destroy();
     this.scene.destroy();
