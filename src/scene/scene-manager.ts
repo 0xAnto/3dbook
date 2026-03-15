@@ -1,6 +1,7 @@
 import { Renderer, Camera, Transform, Orbit } from 'ogl';
 import type { OGLRenderingContext } from 'ogl';
 import { vertexShader, fragmentShader } from './shaders.js';
+import { hexToRgb } from '../utils/color.js';
 
 // Re-export shaders so they are available to consumers of this module
 export { vertexShader, fragmentShader };
@@ -27,7 +28,7 @@ export class SceneManager {
     // Create renderer
     this.renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 2) });
     this.gl = this.renderer.gl;
-    const [r, g, b] = this.hexToRGB(options.backgroundColor);
+    const [r, g, b] = hexToRgb(options.backgroundColor);
     this.gl.clearColor(r, g, b, 1);
     container.appendChild(this.renderer.gl.canvas);
 
@@ -52,13 +53,6 @@ export class SceneManager {
       this.camera.perspective({ aspect: rect.width / rect.height });
     });
     this.resizeObserver.observe(container);
-  }
-
-  private hexToRGB(hex: string): [number, number, number] {
-    const r = parseInt(hex.slice(1, 3), 16) / 255;
-    const g = parseInt(hex.slice(3, 5), 16) / 255;
-    const b = parseInt(hex.slice(5, 7), 16) / 255;
-    return [r, g, b];
   }
 
   start(onFrame?: () => void): void {

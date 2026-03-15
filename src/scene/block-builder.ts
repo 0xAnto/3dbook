@@ -65,6 +65,10 @@ export class BlockBuilder {
    * Build one row of blocks from bids and asks.
    * Bids go in negative X direction (B0 nearest center, Bn farthest).
    * Asks go in positive X direction (A0 nearest center, An farthest).
+   *
+   * @param pooledMeshes - Optional pool of reusable meshes. Meshes returned from the pool
+   *   must have been detached from their previous parent before being returned (RowManager is
+   *   responsible for detaching before pooling).
    */
   buildRow(
     bids: OrderLevel[],
@@ -93,6 +97,8 @@ export class BlockBuilder {
       const x = -(CENTER_GAP / 2 + BLOCK_WIDTH / 2 + i * step);
       mesh.scale.set(BLOCK_WIDTH, height, BLOCK_DEPTH);
       mesh.position.set(x, height / 2, 0);
+      // Reassign program: when creating a new mesh, this is redundant, but when reusing
+      // a pooled mesh that may have a different program, this ensures the correct color is used.
       mesh.program = this.bidProgram;
       mesh.setParent(group);
       meshes.push(mesh);
@@ -109,6 +115,8 @@ export class BlockBuilder {
       const x = CENTER_GAP / 2 + BLOCK_WIDTH / 2 + i * step;
       mesh.scale.set(BLOCK_WIDTH, height, BLOCK_DEPTH);
       mesh.position.set(x, height / 2, 0);
+      // Reassign program: when creating a new mesh, this is redundant, but when reusing
+      // a pooled mesh that may have a different program, this ensures the correct color is used.
       mesh.program = this.askProgram;
       mesh.setParent(group);
       meshes.push(mesh);
